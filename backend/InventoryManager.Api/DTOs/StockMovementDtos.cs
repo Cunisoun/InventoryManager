@@ -20,7 +20,7 @@ public record StockMovementResponseDto(
     DateTime CreatedAt
 );
 
-public record DashboardSummerDto(
+public record DashboardSummaryDto(
     int TotalSkus,
     decimal TotalInventoryValue,
     int LowStockCount,

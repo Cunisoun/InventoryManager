@@ -11,7 +11,7 @@ public record ProductResponseDto(
     int QuantityInStock,
     int ReorderLevel,
     string StockStatus,
-    DateTime UpdateAt
+    DateTime UpdatedAt
 );
 
 public record CreateProductDto(

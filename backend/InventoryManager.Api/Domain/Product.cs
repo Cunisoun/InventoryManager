@@ -11,7 +11,7 @@ public class Product
     public decimal UnitPrice { get; set; }
     public int QuantityInStock {get; set; }
     public int ReorderLevel { get; set; }
-    public DateTime UpdateAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     // Navigation property for audit trail
     public List<StockMovement> StockMovements { get; set;} = [];
 }
