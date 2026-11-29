@@ -21,7 +21,7 @@ POST {{baseUrl}}/products
 Content-Type: application/json
 
 {
-  "sku": "SKU-2001",
+  "sku": "SKU-{{$guid}}",
   "name": "Label Printer Roll (200 pack)",
   "category": "Supplies",
   "unitPrice": 19.99,

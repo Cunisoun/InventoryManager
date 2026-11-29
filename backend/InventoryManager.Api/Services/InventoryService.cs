@@ -77,7 +77,7 @@ public class InventoryService(AppDbContext database) : IInventoryService
         return MapToDto(product);
     }
 
-    public async Task<ProductResponseDto?> UpdateProductAsync(int id, UpdatePruductDto dto)
+    public async Task<ProductResponseDto?> UpdateProductAsync(int id, UpdateProductDto dto)
     {
         var product = await database.Products.FindAsync(id);
         if (product is null) return null;

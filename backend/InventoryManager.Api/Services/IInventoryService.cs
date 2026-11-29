@@ -12,7 +12,7 @@ public interface IInventoryService
 
     // Writes new row of data in Products database table
     Task<ProductResponseDto> CreateProductAsync(CreateProductDto dto);
-    Task<ProductResponseDto?> UpdateProductAsync(int id, UpdatePruductDto dto);
+    Task<ProductResponseDto?> UpdateProductAsync(int id, UpdateProductDto dto);
 
     // Deletes a row from the Products database table
     Task<bool> DeleteProductAsync(int id);

@@ -8,7 +8,7 @@ namespace InventoryManager.Api.Controller;
 [Route("api")]
 public class StockMovementController(IInventoryService inventoryService) : ControllerBase
 {
-    [HttpPost("products{productId:int}/movements")]
+    [HttpPost("products/{productId:int}/movements")]
     public async Task<ActionResult<StockMovementResponseDto>> RecordMovement(int productId, RecordMovementDto dto)
     {
         var movement = await inventoryService.RecordStockMovementAsync(productId, dto);

@@ -23,7 +23,7 @@ public record CreateProductDto(
     [Range(0, 100000)] int ReorderLevel
 );
 
-public record UpdatePruductDto(
+public record UpdateProductDto(
     [Required, StringLength(50)] string Sku,
     [Required, StringLength(100)] string Name,
     [Required, StringLength(50)] string Category,

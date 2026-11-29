@@ -2,11 +2,11 @@ using InventoryManager.Api.DTOs;
 using InventoryManager.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace InventoryManager.Api.Controller;
+namespace InventoryManager.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ProductController(IInventoryService inventoryService) : ControllerBase
+public class ProductsController(IInventoryService inventoryService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<ProductResponseDto>>> GetAll(
@@ -33,6 +33,13 @@ public class ProductController(IInventoryService inventoryService) : ControllerB
     }
 
     [HttpPut("{id:int}")]
+    public async Task<ActionResult<ProductResponseDto>> Update(int id, UpdateProductDto dto)
+    {
+        var updated = await inventoryService.UpdateProductAsync(id, dto);
+        return updated is null ? NotFound() : Ok(updated);
+    }
+
+    [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
         var deleted = await inventoryService.DeleteProductAsync(id);
