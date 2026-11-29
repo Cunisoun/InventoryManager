@@ -1,1 +1,92 @@
-GET http://localhost:5113
+@baseUrl = http://localhost:5113/api
+
+### Get Dashboard Summary (KPIs & Recent Movements)
+GET {{baseUrl}}/dashboard/summary
+Accept: application/json
+
+### List All Products
+GET {{baseUrl}}/products
+Accept: application/json
+
+### Search & Filter Products (Low Stock Only)
+GET {{baseUrl}}/products?search=Scanner&lowStockOnly=true
+Accept: application/json
+
+### Get Single Product by ID
+GET {{baseUrl}}/products/1
+Accept: application/json
+
+### Create a New Product (201 Created)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "SKU-2001",
+  "name": "Label Printer Roll (200 pack)",
+  "category": "Supplies",
+  "unitPrice": 19.99,
+  "initialStock": 25,
+  "reorderLevel": 6
+}
+
+### Test Validation Error (400 Bad Request - Missing/Invalid Fields)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "",
+  "name": "",
+  "category": "Supplies",
+  "unitPrice": -5,
+  "initialStock": 0,
+  "reorderLevel": 1
+}
+
+### Update an Existing Product (200 OK)
+PUT {{baseUrl}}/products/1
+Content-Type: application/json
+
+{
+  "sku": "SKU-1001",
+  "name": "Wireless Barcode Scanner Pro",
+  "category": "Hardware",
+  "unitPrice": 54.99,
+  "reorderLevel": 5
+}
+
+### Record a Restock Movement (+10)
+POST {{baseUrl}}/products/1/movements
+Content-Type: application/json
+
+{
+  "type": "Restock",
+  "quantityDelta": 10,
+  "note": "Morning delivery from distributor"
+}
+
+### Record a Sale Movement (-3)
+POST {{baseUrl}}/products/1/movements
+Content-Type: application/json
+
+{
+  "type": "Sale",
+  "quantityDelta": -3,
+  "note": "Counter sale #104"
+}
+
+### Test Negative Stock Guardrail (400 Bad Request)
+POST {{baseUrl}}/products/1/movements
+Content-Type: application/json
+
+{
+  "type": "Sale",
+  "quantityDelta": -999999,
+  "note": "Should be rejected by InventoryService"
+}
+
+### View Stock Movement Audit Ledger
+GET {{baseUrl}}/movements
+Accept: application/json
+
+### Delete a Product (204 No Content)
+DELETE {{baseUrl}}/products/2

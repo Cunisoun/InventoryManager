@@ -2,7 +2,6 @@ using System.Text.Json.Serialization;
 using InventoryManager.Api.Data;
 using InventoryManager.Api.Middleware;
 using InventoryManager.Api.Services;
-using Microsoft.AspNetCore.Components.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
