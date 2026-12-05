@@ -2,7 +2,7 @@ using InventoryManager.Api.DTOs;
 using InventoryManager.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace InventoryManager.Api.Controllers;
+namespace InventoryManager.Api.Controller;
 
 [ApiController]
 [Route("api/[controller]")]

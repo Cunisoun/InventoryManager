@@ -9,6 +9,7 @@ namespace InventoryManager.Api.Services;
 
 public class InventoryService(AppDbContext database) : IInventoryService
 {
+    // Logic for searching and filtering products
     public async Task<List<ProductResponseDto>> GetProductsAsync(string? search, string? category, bool lowStockOnly)
     {
         var query = database.Products.AsNoTracking().AsQueryable();
@@ -34,12 +35,14 @@ public class InventoryService(AppDbContext database) : IInventoryService
         return products.Select(MapToDto).ToList();
     }
 
+    // Logic for fetching product by ID
     public async Task<ProductResponseDto?> GetProductByIdAsync(int id)
     {
         var product = await database.Products.AsNoTracking().FirstOrDefaultAsync(product => product.Id == id);
         return product is null ? null : MapToDto(product);
     }
 
+    // Logic for creating products with an optional initial restock movement
     public async Task<ProductResponseDto> CreateProductAsync(CreateProductDto dto)
     {
         if (await database.Products.AnyAsync(product => product.Sku == dto.Sku))
@@ -77,6 +80,7 @@ public class InventoryService(AppDbContext database) : IInventoryService
         return MapToDto(product);
     }
 
+    // Logic for updating product details
     public async Task<ProductResponseDto?> UpdateProductAsync(int id, UpdateProductDto dto)
     {
         var product = await database.Products.FindAsync(id);
@@ -96,12 +100,15 @@ public class InventoryService(AppDbContext database) : IInventoryService
         return MapToDto(product);
     }
 
+
+    // Logic for deleting products
     public async Task<bool> DeleteProductAsync(int id)
     {
         var deleteCount = await database.Products.Where(product => product.Id == id).ExecuteDeleteAsync();
         return deleteCount > 0;
     }
 
+    //Logics for dashboard data summary
     public async Task<StockMovementResponseDto> RecordStockMovementAsync(int productId, RecordMovementDto dto)
     {
         if (dto.QuantityDelta == 0)
