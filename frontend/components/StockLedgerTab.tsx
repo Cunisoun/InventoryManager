@@ -13,10 +13,10 @@ export function StockLedgerTab({ movements }: StockLedgerTabProps) {
         <TableHeader>
           <TableRow>
             <TableHead>Date</TableHead>
-            <TableHead>SKU</TableHead>
-            <TableHead>Product</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead className="text-right">Change</TableHead>
+            <TableHead className="text-center">SKU</TableHead>
+            <TableHead className="text-center">Product</TableHead>
+            <TableHead className="text-center">Type</TableHead>
+            <TableHead className="text-center">Change</TableHead>
             <TableHead>Note</TableHead>
           </TableRow>
         </TableHeader>
@@ -36,15 +36,15 @@ export function StockLedgerTab({ movements }: StockLedgerTabProps) {
                 <TableCell className="text-xs text-muted-foreground">
                   {new Date(m.createdAt).toLocaleString()}
                 </TableCell>
-                <TableCell className="font-mono text-xs">
+                <TableCell className="text-center font-mono text-xs">
                   {m.productSku}
                 </TableCell>
-                <TableCell className="font-medium">{m.productName}</TableCell>
-                <TableCell>
+                <TableCell className="text-center font-medium">{m.productName}</TableCell>
+                <TableCell className="text-center">
                   <Badge variant="outline">{m.type}</Badge>
                 </TableCell>
                 <TableCell
-                  className={`text-right font-semibold ${
+                  className={`text-center font-semibold ${
                     m.quantityDelta >= 0 ? "text-emerald-600" : "text-red-600"
                   }`}
                 >
