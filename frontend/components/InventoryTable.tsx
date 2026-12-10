@@ -121,7 +121,7 @@ export function InventoryTable({
         columnHelper.accessor("sku", {
           header: "SKU",
           cell: (info) => (
-            <span className="block text-center break-all font-mono text-[10px] sm:text-xs">
+            <span className="block text-center break-all font-mono text-[0.625rem] sm:text-xs">
               {info.getValue()}
             </span>
           ),
@@ -180,7 +180,7 @@ export function InventoryTable({
                 <Badge
                   variant={variant}
                   aria-label={status}
-                  className="max-w-full px-1 text-[9px] sm:px-2 sm:text-[10px]"
+                  className="max-w-full px-1 text-[0.5625rem] sm:px-2 sm:text-[0.625rem]"
                 >
                   <span className="sm:hidden">
                     {status === "Out of Stock"
