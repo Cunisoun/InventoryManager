@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129100124_InitialCreate";
+    public override string LastMigrationId => "20261209110641_ArchiveProducts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -39,6 +39,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
+
+                b.Property<bool>("IsArchived")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -114,7 +119,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("InventoryManager.Api.Domain.Product", "Product")
                     .WithMany("StockMovements")
                     .HasForeignKey("ProductId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("Product");

@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
            entity.HasIndex(product => product.Sku).IsUnique();
            entity.Property(product => product.UnitPrice).HasPrecision(10, 2);
+           entity.Property(product => product.IsArchived).HasDefaultValue(false);
 
            // PostgresSQL built-in concurency token
            entity.Property<uint>("xmin")
@@ -31,7 +32,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasOne(movement => movement.Product)
                   .WithMany(product => product.StockMovements)
                   .HasForeignKey(movement => movement.ProductId)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

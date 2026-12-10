@@ -30,6 +30,18 @@ public static class DbSeeder
                     QuantityInStock = 0,
                     ReorderLevel = 3 }
         };
+
+        foreach (var product in products.Where(product => product.QuantityInStock > 0))
+        {
+            product.StockMovements.Add(new StockMovement
+            {
+                Type = MovementType.Restock,
+                QuantityDelta = product.QuantityInStock,
+                Note = "Initial inventory setup",
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
         database.Products.AddRange(products);
         await database.SaveChangesAsync();
     }

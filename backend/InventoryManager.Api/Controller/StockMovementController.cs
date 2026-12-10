@@ -12,7 +12,14 @@ public class StockMovementController(IInventoryService inventoryService) : Contr
     public async Task<ActionResult<StockMovementResponseDto>> RecordMovement(int productId, RecordMovementDto dto)
     {
         var movement = await inventoryService.RecordStockMovementAsync(productId, dto);
-        return Created($"api/movements/{movement.Id}", movement);
+        return CreatedAtAction(nameof(GetMovementById), new { id = movement.Id }, movement);
+    }
+
+    [HttpGet("movements/{id:int}")]
+    public async Task<ActionResult<StockMovementResponseDto>> GetMovementById(int id)
+    {
+        var movement = await inventoryService.GetMovementByIdAsync(id);
+        return movement is null ? NotFound() : Ok(movement);
     }
 
     [HttpGet("movements")]
