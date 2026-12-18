@@ -1,5 +1,9 @@
 # Inventory Manager
 
+<div data-importer="profile-views" align="left">
+  <img data-importer="profile-views" src="https://visitor-badge.laobi.icu/badge?page_id=cunisoun.InventoryManager&right_color=seagreen" />
+</div>
+
 A full-stack inventory management application for small businesses. It provides product management, stock adjustments, inventory KPIs, and an auditable stock movement ledger.
 
 ## Features
