@@ -145,7 +145,8 @@ export default function HomePage() {
               setFormOpen(true)
             }}
           >
-            <Plus /> Add Product
+            <Plus aria-hidden="true" />
+            <span>Add Product</span>
           </Button>
         </div>
       </div>
@@ -170,7 +171,7 @@ export default function HomePage() {
             <Package className="size-3.5" />
             <span className="sm:hidden">Inventory</span>
             <span className="hidden sm:inline">Inventory Catalog</span>
-            <Badge variant="secondary" className="h-5 min-w-5 px-1.5 text-[10px]">
+            <Badge variant="secondary" className="h-5 min-w-5 px-1.5 text-[0.625rem]">
               {products.length}
             </Badge>
           </TabsTrigger>
@@ -181,7 +182,7 @@ export default function HomePage() {
             <History className="size-3.5" />
             <span className="sm:hidden">Stock Movements</span>
             <span className="hidden sm:inline">Stock Movements (Audit Ledger)</span>
-            <Badge variant="secondary" className="h-5 min-w-5 px-1.5 text-[10px]">
+            <Badge variant="secondary" className="h-5 min-w-5 px-1.5 text-[0.625rem]">
               {movements.length}
             </Badge>
           </TabsTrigger>

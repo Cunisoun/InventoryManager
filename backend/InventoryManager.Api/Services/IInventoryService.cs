@@ -22,6 +22,7 @@ public interface IInventoryService
 
     // Reads history from StockMovements database table
     Task<List<StockMovementResponseDto>> GetMovementsAsync(int? productId);
+    Task<StockMovementResponseDto?> GetMovementByIdAsync(int id);
 
     // Reads and add up data across the database for the dasboard interface
     Task<DashboardSummaryDto> GetDashboardSummaryAsync();

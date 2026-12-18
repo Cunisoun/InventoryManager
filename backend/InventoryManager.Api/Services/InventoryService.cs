@@ -12,7 +12,9 @@ public class InventoryService(AppDbContext database) : IInventoryService
     // Logic for searching and filtering products
     public async Task<List<ProductResponseDto>> GetProductsAsync(string? search, string? category, bool lowStockOnly)
     {
-        var query = database.Products.AsNoTracking().AsQueryable();
+        var query = database.Products.AsNoTracking()
+            .Where(product => !product.IsArchived)
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -28,7 +30,9 @@ public class InventoryService(AppDbContext database) : IInventoryService
 
         if (lowStockOnly)
         {
-            query = query.Where(product => product.QuantityInStock <= product.ReorderLevel);
+            query = query.Where(product =>
+                product.QuantityInStock > 0 &&
+                product.QuantityInStock <= product.ReorderLevel);
         }
 
         var products = await query.OrderBy(product => product.Name).ToListAsync();
@@ -38,21 +42,23 @@ public class InventoryService(AppDbContext database) : IInventoryService
     // Logic for fetching product by ID
     public async Task<ProductResponseDto?> GetProductByIdAsync(int id)
     {
-        var product = await database.Products.AsNoTracking().FirstOrDefaultAsync(product => product.Id == id);
+        var product = await database.Products.AsNoTracking()
+            .FirstOrDefaultAsync(product => product.Id == id && !product.IsArchived);
         return product is null ? null : MapToDto(product);
     }
 
     // Logic for creating products with an optional initial restock movement
     public async Task<ProductResponseDto> CreateProductAsync(CreateProductDto dto)
     {
-        if (await database.Products.AnyAsync(product => product.Sku == dto.Sku))
-            throw new InvalidOperationException($"A product with SKU '{dto.Sku}' already exists.");
+        var sku = dto.Sku.Trim();
+        if (await database.Products.AnyAsync(product => product.Sku == sku))
+            throw new InvalidOperationException($"A product with SKU '{sku}' already exists.");
         
         await using var transaction = await database.Database.BeginTransactionAsync();
 
         var product = new Product
         {
-            Sku = dto.Sku.Trim(),
+            Sku = sku,
             Name = dto.Name.Trim(),
             Category = dto.Category.Trim(),
             UnitPrice = dto.UnitPrice,
@@ -83,13 +89,15 @@ public class InventoryService(AppDbContext database) : IInventoryService
     // Logic for updating product details
     public async Task<ProductResponseDto?> UpdateProductAsync(int id, UpdateProductDto dto)
     {
-        var product = await database.Products.FindAsync(id);
+        var product = await database.Products.FirstOrDefaultAsync(
+            product => product.Id == id && !product.IsArchived);
         if (product is null) return null;
 
-        if (await database.Products.AnyAsync(product => product.Sku == dto.Sku && product.Id != id))
-            throw new InvalidOperationException($"Another product already uses SKU '{dto.Sku}'.");
+        var sku = dto.Sku.Trim();
+        if (await database.Products.AnyAsync(product => product.Sku == sku && product.Id != id))
+            throw new InvalidOperationException($"Another product already uses SKU '{sku}'.");
 
-        product.Sku = dto.Sku.Trim();
+        product.Sku = sku;
         product.Name = dto.Name.Trim();
         product.Category = dto.Category.Trim();
         product.UnitPrice = dto.UnitPrice;
@@ -104,19 +112,36 @@ public class InventoryService(AppDbContext database) : IInventoryService
     // Logic for deleting products
     public async Task<bool> DeleteProductAsync(int id)
     {
-        var deleteCount = await database.Products.Where(product => product.Id == id).ExecuteDeleteAsync();
-        return deleteCount > 0;
+        var product = await database.Products.FirstOrDefaultAsync(
+            product => product.Id == id && !product.IsArchived);
+        if (product is null) return false;
+
+        product.IsArchived = true;
+        product.UpdatedAt = DateTime.UtcNow;
+        await database.SaveChangesAsync();
+        return true;
     }
 
     //Logics for dashboard data summary
     public async Task<StockMovementResponseDto> RecordStockMovementAsync(int productId, RecordMovementDto dto)
     {
+        if (!Enum.IsDefined(typeof(MovementType), dto.Type))
+            throw new InvalidOperationException("Movement type is invalid.");
+
         if (dto.QuantityDelta == 0)
             throw new InvalidOperationException("Quantity change cannot be zero.");
-        
+
+        if ((dto.Type == MovementType.Restock && dto.QuantityDelta < 0) ||
+            (dto.Type == MovementType.Sale && dto.QuantityDelta > 0))
+        {
+            throw new InvalidOperationException(
+                $"Quantity change sign does not match movement type '{dto.Type}'.");
+        }
+
         await using var transaction = await database.Database.BeginTransactionAsync();
 
-        var product = await database.Products.FindAsync(productId)
+        var product = await database.Products.FirstOrDefaultAsync(
+            product => product.Id == productId && !product.IsArchived)
             ?? throw new KeyNotFoundException($"Product with ID {productId} was not found.");
 
         int newStock = product.QuantityInStock + dto.QuantityDelta;
@@ -161,25 +186,27 @@ public class InventoryService(AppDbContext database) : IInventoryService
         if (productId.HasValue)
             query = query.Where(movement => movement.ProductId == productId.Value);
 
-        return await query
+        var movements = await query
             .OrderByDescending(movement => movement.CreatedAt)
-            .Take(100)
-            .Select(movement => new StockMovementResponseDto(
-                movement.Id,
-                movement.ProductId,
-                movement.Product!.Sku,
-                movement.Product.Name,
-                movement.Type.ToString(),
-                movement.QuantityDelta,
-                movement.Note,
-                movement.CreatedAt))
             .ToListAsync();
+        return movements.Select(MapMovementToDto).ToList();
+    }
+
+    public async Task<StockMovementResponseDto?> GetMovementByIdAsync(int id)
+    {
+        var movement = await database.StockMovements
+            .AsNoTracking()
+            .Include(movement => movement.Product)
+            .FirstOrDefaultAsync(movement => movement.Id == id);
+        return movement is null ? null : MapMovementToDto(movement);
     }
 
     public async Task<DashboardSummaryDto> GetDashboardSummaryAsync()
     {
-        var products = await database.Products.AsNoTracking().ToListAsync();
-        var recentMovement = await GetMovementsAsync(null);
+        var products = await database.Products.AsNoTracking()
+            .Where(product => !product.IsArchived)
+            .ToListAsync();
+        var recentMovement = await GetRecentMovementsAsync();
 
         return new DashboardSummaryDto(
             TotalSkus: products.Count,
@@ -189,6 +216,28 @@ public class InventoryService(AppDbContext database) : IInventoryService
             RecentMovements: recentMovement.Take(5).ToList()
         );
     }
+
+    private async Task<List<StockMovementResponseDto>> GetRecentMovementsAsync()
+    {
+        var movements = await database.StockMovements
+            .AsNoTracking()
+            .Include(movement => movement.Product)
+            .OrderByDescending(movement => movement.CreatedAt)
+            .Take(5)
+            .ToListAsync();
+        return movements.Select(MapMovementToDto).ToList();
+    }
+
+    private static StockMovementResponseDto MapMovementToDto(StockMovement movement) =>
+        new(
+            movement.Id,
+            movement.ProductId,
+            movement.Product!.Sku,
+            movement.Product.Name,
+            movement.Type.ToString(),
+            movement.QuantityDelta,
+            movement.Note,
+            movement.CreatedAt);
 
     private static ProductResponseDto MapToDto(Product product)
     {

@@ -7,6 +7,9 @@ function ThemeProvider({
   children,
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) {
+  const scriptType =
+    typeof window === "undefined" ? "text/javascript" : "application/json"
+
   return (
     <NextThemesProvider
       attribute="class"
@@ -14,6 +17,10 @@ function ThemeProvider({
       enableSystem
       disableTransitionOnChange
       {...props}
+      scriptProps={{
+        ...props.scriptProps,
+        type: scriptType,
+      }}
     >
       <ThemeHotkey />
       {children}

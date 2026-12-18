@@ -26,9 +26,9 @@ builder.Services.AddOpenApi();
 // Configure CORS for shadcn frontend
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("FrontendPolcy", policy =>
+    options.AddPolicy("FrontendPolicy", policy =>
     {
-        policy.WithOrigins("http://localhoast:5113").AllowAnyHeader().AllowAnyMethod();
+        policy.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod();
     });
 });
 

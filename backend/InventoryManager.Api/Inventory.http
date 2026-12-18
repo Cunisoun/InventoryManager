@@ -88,5 +88,9 @@ Content-Type: application/json
 GET {{baseUrl}}/movements
 Accept: application/json
 
+### Get a Stock Movement
+GET {{baseUrl}}/movements/1
+Accept: application/json
+
 ### Delete a Product (204 No Content)
 DELETE {{baseUrl}}/products/2

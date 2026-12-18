@@ -6,7 +6,7 @@ import {
   StockMovement,
 } from "../types/inventory";
 
-// Update port to match your dotnet run output (e.g., http://localhost:5113/api)
+// Update port to match to match the backend output (e.g., http://localhost:5113/api)
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5113/api";
 
 async function handleResponse<T>(res: Response): Promise<T> {
