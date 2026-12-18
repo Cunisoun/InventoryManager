@@ -178,5 +178,5 @@ This project is not open source. All rights are reserved.
 You may not copy, modify, distribute, sublicense, or use this software commercially without explicit permission from the repository owner.
 
 <div data-importer="profile-views" align="left">
-  <img data-importer="profile-views" src="https://visitor-badge.laobi.icu/badge?page_id=cunisoun.InventoryManager&right_color=seagreen" />
+  <img data-importer="profile-views" src="https://visitor-badge.laobi.icu/badge?page_id=cunisoun.InventoryManager&right_color=seagreen&query_only=true" />
 </div>
