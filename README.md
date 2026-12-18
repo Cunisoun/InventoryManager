@@ -2,6 +2,8 @@
 
 A full-stack inventory management application for small businesses. It provides product management, stock adjustments, inventory KPIs, and an auditable stock movement ledger.
 
+> **Portfolio project notice:** This project is intended as a local demonstration and portfolio example. It does not currently implement authentication or authorization, so anyone who can reach the API may read or modify inventory data. Use only sample data and do not expose real database credentials or production systems. Authentication and authorization should be added before deploying it for production use.
+
 ## Features
 
 - Create, edit, search, and archive products
