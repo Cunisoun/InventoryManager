@@ -69,17 +69,17 @@ Create a PostgreSQL database named `inventory_manager`. The application expects 
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5050;Database=inventory_manager;Username=postgres;Password=YOUR_PASSWORD"
+    "DefaultConnection": "Host=localhost;Port=5050;Database=inventory_manager"
   }
 }
 ```
 
 Update the host, port, username, and password to match your PostgreSQL instance. Do not commit real database credentials; prefer environment variables or .NET user secrets for local development.
 
-To use an environment variable on Windows PowerShell:
+Configure the credential securely with .NET user secrets from the repository root:
 
 ```powershell
-$env:ConnectionStrings__DefaultConnection="Host=localhost;Port=5050;Database=inventory_manager;Username=postgres;Password=YOUR_PASSWORD"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5050;Database=inventory_manager;Username=postgres;Password=<your-password>" --project backend/InventoryManager.Api/InventoryManager.Api.csproj
 ```
 
 ### 2. Start the backend
@@ -168,3 +168,9 @@ Install the EF Core CLI tool if needed:
 ```powershell
 dotnet tool install --global dotnet-ef
 ```
+
+## License
+
+This project is not open source. All rights are reserved.
+
+You may not copy, modify, distribute, sublicense, or use this software commercially without explicit permission from the repository owner.
